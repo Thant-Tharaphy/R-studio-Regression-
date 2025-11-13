@@ -1,0 +1,115 @@
+install.packages(c("Hmisc", "corrplot"))
+
+#Load Library 
+library(Hmisc)
+library(corrplot)
+
+#Load data and observe the summary 
+
+data("mtcars")
+my_data <- mtcars[,c(1,2,4,5,6,7)]
+
+#print the first six rows 
+head(my_data, 6)
+
+#Compute covariance and correlation matrics 
+
+#Correlation
+rescov = cov(my_data, method = "pearson")
+rescov
+
+#Correlation 
+res <- cor(my_data)
+res
+round(res, 2)
+
+
+# Correlations using different methods
+cor_pearson  <- cor(my_data, method = "pearson")
+cor_spearman <- cor(my_data, method = "spearman")
+cor_kendall  <- cor(my_data, method = "kendall")
+
+# Correlation matrix with significance levels (p-value)
+rcorr(res, type = "pearson")
+res2 <- rcorr(as.matrix(my_data))
+res   # Correlation matrix
+res2  # Significance Level
+
+# Extract the correlation coefficients
+res2$r
+
+# Extract p-values
+res2$P
+
+# A simple function to format the correlation matrix
+res2 <- rcorr(as.matrix(mtcars[, 1:7]))
+
+
+#Custom Function
+# ---------------------------------------------------------------
+# The flattenCorrMatrix() function takes the correlation matrix (cormat)
+# and its corresponding p-value matrix (pmat) and converts them into
+# a clean 4-column data frame with:
+#   row    = first variable name
+#   column = second variable name
+#   cor    = correlation coefficient
+#   p      = p-value
+
+flattenCorrMatrix <- function(cormat, pmat) {
+  ut <- upper.tri(cormat)
+  data.frame(
+    row = rownames(cormat)[row(cormat)[ut]],
+    column = rownames(cormat)[col(cormat)[ut]],
+    cor = (cormat)[ut],
+    p = pmat[ut]
+  )
+}
+
+#Apply the function to the rcorr() results
+cor_table <- flattenCorrMatrix(res2$r, res2$P)
+
+## Visualization correaltion matrix 
+# Install the corrplot package
+install.packages("corrplot")
+
+# Load the corrplot package
+library(corrplot)
+
+# Visualize with corrplot()
+corrplot(res, 
+         type = "upper",        # show only the upper triangle (no duplicates)
+         order = "hclust",      # reorder variables by hierarchical clustering (similar ones grouped)
+         tl.col = "black",      # text (variable name) color
+         tl.srt = 45)           # text rotation angle (45 degrees)
+
+
+#Visualize the heatmap 
+
+# Create a color palette that goes from blue → white → red
+col <- colorRampPalette(c("blue", "white", "red"))(20)
+
+# Draw a heatmap of the correlation matrix
+heatmap(x = res, col = col, symm = TRUE)
+
+
+# Regression Analysis 
+#Load the libraries 
+
+install.packages("tidyverse")
+library(ggplot2)
+library(dplyr)
+library(broom)
+library(ggpubr)
+library(tidyverse)
+
+
+#Load the data 
+data= read_csv('income.csv', col_names = TRUE)
+summary(data)
+search()
+
+View(data)        # Opens your dataset
+names(data)       # Lists all column names
+
+#Scatter Plot
+plot(hoursweek ~ income, data = data)
